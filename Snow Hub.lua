@@ -1,1 +1,131 @@
-local Window = Rayfield:CreateWindow({    Name = "Galaxy Client",    LoadingTitle = "Iniciando Sistema...",    LoadingSubtitle = "by Gemini",    ConfigurationSaving = {       Enabled = true,       FolderName = "GalaxyClientConfig",       FileName = "BrainrotHub"    } })  -- Variáveis de Controle (Toggles) local AutoSniperEnabled = false local AutoCollectEnabled = false local FlyEnabled = false local CategoriaSelecionada = "Eterno"  -- Definição das Posições das Áreas de Teleporte (Mude as coordenadas Vector3 conforme o seu mapa) local AreasTeleporte = {     ["Celestial"] = Vector3.new(100, 10, 100),     ["Divino 1"]  = Vector3.new(200, 10, 200),     ["Divino 2"]  = Vector3.new(300, 10, 300),     ["Eterno"]    = Vector3.new(400, 10, 400) }  ------------------------------------------------------------------------------- -- ABA: AUTOMAÇÕES ------------------------------------------------------------------------------- local MainTab = Window:CreateTab("Automações", 4483362458) -- Ícone padrão  -- Dropdown para selecionar a categoria do Brainrot local Dropdown = MainTab:CreateDropdown({    Name = "Categoria Sniper",    Options = {"Celestial", "Divino 1", "Divino 2", "Eterno"},    CurrentOption = {"Eterno"},    MultipleOptions = false,    Callback = function(Option)       CategoriaSelecionada = Option[1]       print("Categoria alterada para: " .. CategoriaSelecionada)    end, })  -- Toggle: Auto Sniper local ToggleSniper = MainTab:CreateToggle({    Name = "Auto Sniper",    CurrentValue = false,    Flag = "ToggleSniper",    Callback = function(Value)       AutoSniperEnabled = Value              if AutoSniperEnabled then           -- Loop em segundo plano para o Sniper           task.spawn(function()               while AutoSniperEnabled do                   local player = game.Players.LocalPlayer                   local character = player.Character or player.CharacterAdded:Wait()                   local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")                                      if humanoidRootPart then                       -- 1. Teleporta para a área da categoria selecionada                       local alvoPos = AreasTeleporte[CategoriaSelecionada]                       if alvoPos then                           humanoidRootPart.CFrame = CFrame.new(alvoPos)                       end                                              -- 2. Lógica para mirar/atirar (Simulação)                       -- Aqui você precisa encontrar o Brainrot no Workspace e disparar o evento da sua arma                       -- Exemplo: game.ReplicatedStorage.Eventos.Atirar:FireServer(Alvo)                   end                   task.wait(0.5) -- Delay para não travar o jogo (ajuste se precisar de mais spam)               end           end)       end    end, })  -- Toggle: Auto Colete Money local ToggleCollect = MainTab:CreateToggle({    Name = "Auto Colete Money",    CurrentValue = false,    Flag = "ToggleCollect",    Callback = function(Value)       AutoCollectEnabled = Value              if AutoCollectEnabled then           task.spawn(function()               while AutoCollectEnabled do                   -- Lógica para coletar o dinheiro da base                   -- Geralmente envolve dar um "firetouchinterest" nas moedas ou chamar um RemoteEvent                   -- Exemplo simulado de busca por moedas na base:                   local baseDinheiro = workspace:FindFirstChild("BaseDinheiro") -- Mude para o nome correto                   if baseDinheiro then                       for _, moeda in pairs(baseDinheiro:GetChildren()) do                           if moeda:IsA("BasePart") then                               -- Teleporta a moeda até o player ou o player até a moeda                               firetouchinterest(game.Players.LocalPlayer.Character.HumanoidRootPart, moeda, 0)                               task.wait(0.1)                               firetouchinterest(game.Players.LocalPlayer.Character.HumanoidRootPart, moeda, 1)                           end                       end                   end                   task.wait(1) -- Verifica a base a cada 1 segundo               end           end)       end    end, })  ------------------------------------------------------------------------------- -- ABA: MOVIMENTAÇÃO ------------------------------------------------------------------------------- local MovementTab = Window:CreateTab("Movimentação", 4483362458)  -- Toggle: Fly (Voo) local ToggleFly = MovementTab:CreateToggle({    Name = "Fly (Voar)",    CurrentValue = false,    Flag = "ToggleFly",    Callback = function(Value)       FlyEnabled = Value       local player = game.Players.LocalPlayer       local character = player.Character or player.CharacterAdded:Wait()       local bV = character.HumanoidRootPart:FindFirstChild("GalaxyFlyBV") or Instance.new("BodyVelocity")              if FlyEnabled then           bV.Name = "GalaxyFlyBV"           bV.Velocity = Vector3.new(0, 0, 0)           bV.MaxForce = Vector3.new(400000, 400000, 400000)           bV.Parent = character.HumanoidRootPart                      -- Loop para controlar a direção do voo (Simples: mantém o player flutuando)           task.spawn(function()               while FlyEnabled do                   -- Se quiser um fly completo que segue a câmera, precisará mapear o teclado (W,A,S,D)                   -- Esse exemplo básico anula a gravidade para você andar no ar:                   bV.Velocity = Vector3.new(0, 1, 0) -- Ajuste a velocidade vertical se quiser subir                   task.wait(0.1)               end               bV:Destroy()           end)       else           if character.HumanoidRootPart:FindFirstChild("GalaxyFlyBV") then               character.HumanoidRootPart.GalaxyFlyBV:Destroy()           end       end    end, })  -- Notificação de Inicialização Sucesso Rayfield:Notify({    Title = "Galaxy Client",    Content = "Injetado com sucesso! Divirta-se criando.",    Duration = 5,    Image = 4483362458, })
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Galaxy Client",
+   LoadingTitle = "Iniciando Sistema...",
+   LoadingSubtitle = "by Gemini",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "GalaxyClientConfig",
+      FileName = "BrainrotHub"
+   }
+})
+
+local AutoSniperEnabled = false
+local AutoCollectEnabled = false
+local FlyEnabled = false
+local CategoriaSelecionada = "Eterno"
+
+local AreasTeleporte = {
+    ["Celestial"] = Vector3.new(100, 10, 100),
+    ["Divino 1"]  = Vector3.new(200, 10, 200),
+    ["Divino 2"]  = Vector3.new(300, 10, 300),
+    ["Eterno"]    = Vector3.new(400, 10, 400)
+}
+
+local MainTab = Window:CreateTab("Automações", 4483362458)
+
+local Dropdown = MainTab:CreateDropdown({
+   Name = "Categoria Sniper",
+   Options = {"Celestial", "Divino 1", "Divino 2", "Eterno"},
+   CurrentOption = {"Eterno"},
+   MultipleOptions = false,
+   Callback = function(Option)
+      CategoriaSelecionada = Option[1]
+      print("Categoria alterada para: " .. CategoriaSelecionada)
+   end,
+})
+
+local ToggleSniper = MainTab:CreateToggle({
+   Name = "Auto Sniper",
+   CurrentValue = false,
+   Flag = "ToggleSniper",
+   Callback = function(Value)
+      AutoSniperEnabled = Value
+      
+      if AutoSniperEnabled then
+          task.spawn(function()
+              while AutoSniperEnabled do
+                  local player = game.Players.LocalPlayer
+                  local character = player.Character or player.CharacterAdded:Wait()
+                  local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
+                  
+                  if humanoidRootPart then
+                      local alvoPos = AreasTeleporte[CategoriaSelecionada]
+                      if alvoPos then
+                          humanoidRootPart.CFrame = CFrame.new(alvoPos)
+                      end
+                  end
+                  task.wait(0.5)
+              end
+          end)
+      end
+   end,
+})
+
+local ToggleCollect = MainTab:CreateToggle({
+   Name = "Auto Colete Money",
+   CurrentValue = false,
+   Flag = "ToggleCollect",
+   Callback = function(Value)
+      AutoCollectEnabled = Value
+      
+      if AutoCollectEnabled then
+          task.spawn(function()
+              while AutoCollectEnabled do
+                  local baseDinheiro = workspace:FindFirstChild("BaseDinheiro")
+                  if baseDinheiro then
+                      for _, moeda in pairs(baseDinheiro:GetChildren()) do
+                          if moeda:IsA("BasePart") then
+                              firetouchinterest(game.Players.LocalPlayer.Character.HumanoidRootPart, moeda, 0)
+                              task.wait(0.1)
+                              firetouchinterest(game.Players.LocalPlayer.Character.HumanoidRootPart, moeda, 1)
+                          end
+                      end
+                  end
+                  task.wait(1)
+              end
+          end)
+      end
+   end,
+})
+
+local MovementTab = Window:CreateTab("Movimentação", 4483362458)
+
+local ToggleFly = MovementTab:CreateToggle({
+   Name = "Fly (Voar)",
+   CurrentValue = false,
+   Flag = "ToggleFly",
+   Callback = function(Value)
+      FlyEnabled = Value
+      local player = game.Players.LocalPlayer
+      local character = player.Character or player.CharacterAdded:Wait()
+      local bV = character.HumanoidRootPart:FindFirstChild("GalaxyFlyBV") or Instance.new("BodyVelocity")
+      
+      if FlyEnabled then
+          bV.Name = "GalaxyFlyBV"
+          bV.Velocity = Vector3.new(0, 0, 0)
+          bV.MaxForce = Vector3.new(400000, 400000, 400000)
+          bV.Parent = character.HumanoidRootPart
+          
+          task.spawn(function()
+              while FlyEnabled do
+                  bV.Velocity = Vector3.new(0, 1, 0)
+                  task.wait(0.1)
+              end
+              bV:Destroy()
+          end)
+      else
+          if character.HumanoidRootPart:FindFirstChild("GalaxyFlyBV") then
+              character.HumanoidRootPart.GalaxyFlyBV:Destroy()
+          end
+      end
+   end,
+})
+
+Rayfield:Notify({
+   Title = "Galaxy Client",
+   Content = "Injetado com sucesso! Divirta-se criando.",
+   Duration = 5,
+   Image = 4483362458,
+})
